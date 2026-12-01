@@ -1,0 +1,8 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (nunca subir credenciales)
+.env
+
+# Registros
+*.log
