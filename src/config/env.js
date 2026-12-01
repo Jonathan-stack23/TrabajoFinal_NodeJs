@@ -11,14 +11,16 @@ const config = {
   // ------------------------------------------------------------------
   // Servidor
   // ------------------------------------------------------------------
-  // Puerto HTTP: usa PORT y, si no existe, SERVER_PORT; por defecto 3000.
-  PORT: Number(process.env.PORT || process.env.SERVER_PORT || 3000),
+  // Puerto HTTP: usa PORT y, si no existe, SERVER_PORT; por defecto 3001.
+  // IMPORTANTE: la especificación asigna el puerto 3001 a este microservicio
+  // (autenticación). Gestión usa 3000 y reportes 3002.
+  PORT: Number(process.env.PORT || process.env.SERVER_PORT || 3001),
   // Origen permitido para CORS ("*" = cualquiera). Permite varios separados por coma.
   CORS_ORIGIN: process.env.CORS_ORIGIN || '*',
   // URL base pública de este microservicio (se usa para construir enlaces).
-  API_URL: process.env.API_URL || 'http://localhost:3000',
+  API_URL: process.env.API_URL || 'http://localhost:3001',
   // URL a la que se redirige al cliente tras completar el flujo OAuth.
-  APP_REDIRECT_URL: process.env.APP_REDIRECT_URL || 'http://localhost:3000/oauth/resultado',
+  APP_REDIRECT_URL: process.env.APP_REDIRECT_URL || 'http://localhost:3001/oauth/resultado',
 
   // ------------------------------------------------------------------
   // Base de datos (PostgreSQL / Supabase)
