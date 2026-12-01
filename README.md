@@ -363,12 +363,16 @@ Archivo: `postman/coleccion.json` (importar en Postman como *Collection v2.1*).
 
 ## 12. Cuenta de prueba
 
-Cuenta **ya verificada** (los datos se entregan por un medio privado, no por el repositorio):
+Se dispone de una cuenta **ya verificada** para la revisión en clase.
 
-- Correo: `prueba@sena.edu.co`
-- Contraseña: `Prueba123`
+Según lo exige la especificación, sus credenciales (correo y contraseña) se entregan
+al instructor **por un medio privado** y, por lo tanto, **no se escriben en el repositorio**.
 
-Está cargada en `parametrization/authentication.sql` con su hash y su sal.
+La cuenta queda creada al ejecutar `parametrization/authentication.sql` (con su hash y su sal),
+así que está lista para usarse una vez cargado el script.
+
+> Si se prefiere partir de cero, también puede registrarse una cuenta nueva desde
+> `POST /api/auth/registro` y verificarla con el código que llega por correo.
 
 ---
 

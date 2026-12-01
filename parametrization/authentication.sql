@@ -91,11 +91,10 @@ CREATE TABLE IF NOT EXISTS authentication.codigo_oauth (
 
 -- ----------------------------------------------------------------------------
 -- DATOS DE EJEMPLO (ficticios)
--- Cuenta de prueba YA VERIFICADA (entregable de la seccion 10).
---   correo     : prueba@sena.edu.co
---   contrasena : Prueba123
+-- Cuenta de ejemplo YA VERIFICADA. Sus credenciales de acceso se entregan al
+-- instructor por un medio privado, por lo que NO se escriben en el repositorio.
 -- El password_hash corresponde al algoritmo del servicio:
---   hash = SHA-256(sal + password)  con sal = 'a1b2c3d4e5f60718293a4b5c6d7e8f90'
+--   hash = SHA-256(sal + password)
 -- ----------------------------------------------------------------------------
 INSERT INTO authentication.cuenta (correo, nombre, password_hash, sal, verificado)
 VALUES (
