@@ -1,0 +1,680 @@
+{
+  "info": {
+    "name": "SENA · Backend Microservicios (Autenticacion + Gestion + Reportes)",
+    "description": "Coleccion de Postman del trabajo final. Apunta a las direcciones desplegadas (o locales). Incluye casos correctos y casos de error.\n\nVariables:\n- authUrl: direccion del microservicio de autenticacion (ej. https://srv-autenticacion.vercel.app)\n- gestionUrl: direccion del microservicio de gestion de personal\n- reportesUrl: direccion del microservicio de reportes\n- token: se llena automaticamente al ejecutar 'Login (correo)' guardando el JWT\n\nFormato de error uniforme en los 3 servicios: { \"error\": \"mensaje\", \"detalles\": [] }",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "authUrl", "value": "http://localhost:3001" },
+    { "key": "gestionUrl", "value": "http://localhost:3000" },
+    { "key": "reportesUrl", "value": "http://localhost:3002" },
+    { "key": "token", "value": "" },
+    { "key": "correo", "value": "prueba@sena.edu.co" },
+    { "key": "password", "value": "Prueba123" },
+    { "key": "codigo", "value": "123456" }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticacion",
+      "item": [
+        {
+          "name": "Registro (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"nuevo.usuario@example.com\",\n  \"password\": \"Clave1234\",\n  \"nombre\": \"Nuevo Usuario\"\n}"
+            },
+            "url": {
+              "raw": "{{authUrl}}/api/auth/registro",
+              "host": ["{{authUrl}}"],
+              "path": ["api", "auth", "registro"]
+            },
+            "description": "Registra una cuenta (queda sin verificar) y envia el correo con EmailJS. Esperado: 201. Si el correo ya existe: 409."
+          },
+          "response": []
+        },
+        {
+          "name": "Registro correo duplicado (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"prueba@sena.edu.co\",\n  \"password\": \"Clave1234\",\n  \"nombre\": \"Duplicado\"\n}"
+            },
+            "url": {
+              "raw": "{{authUrl}}/api/auth/registro",
+              "host": ["{{authUrl}}"],
+              "path": ["api", "auth", "registro"]
+            },
+            "description": "Esperado: 409 (el correo ya existe)."
+          },
+          "response": []
+        },
+        {
+          "name": "Registro datos invalidos (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"correo-malo\",\n  \"password\": \"123\",\n  \"nombre\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{authUrl}}/api/auth/registro",
+              "host": ["{{authUrl}}"],
+              "path": ["api", "auth", "registro"]
+            },
+            "description": "Esperado: 400 con el detalle de los campos que fallan."
+          },
+          "response": []
+        },
+        {
+          "name": "Verificar por codigo (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"nuevo.usuario@example.com\",\n  \"codigo\": \"{{codigo}}\"\n}"
+            },
+            "url": {
+              "raw": "{{authUrl}}/api/auth/verificar",
+              "host": ["{{authUrl}}"],
+              "path": ["api", "auth", "verificar"]
+            },
+            "description": "Verifica la cuenta con el codigo de 6 digitos. Esperado: 200. Si es invalido, usado o vencido: 400."
+          },
+          "response": []
+        },
+        {
+          "name": "Verificar por enlace (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{authUrl}}/api/auth/verificar?token={{codigo}}",
+              "host": ["{{authUrl}}"],
+              "path": ["api", "auth", "verificar"],
+              "query": [{ "key": "token", "value": "{{codigo}}" }]
+            },
+            "description": "Verifica la cuenta abriendo el enlace recibido por correo. Esperado: 200. Si el token es invalido/usado/vencido: 400."
+          },
+          "response": []
+        },
+        {
+          "name": "Reenviar verificacion (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"nuevo.usuario@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{authUrl}}/api/auth/reenviar-verificacion",
+              "host": ["{{authUrl}}"],
+              "path": ["api", "auth", "reenviar-verificacion"]
+            },
+            "description": "Anula la verificacion anterior y envia una nueva. Esperado: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Login (correo) - guarda el token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data && data.token) {",
+                  "  pm.collectionVariables.set('token', data.token);",
+                  "  console.log('Token guardado en la variable de coleccion.');",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correo}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{authUrl}}/api/auth/login",
+              "host": ["{{authUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Inicia sesion y guarda el JWT en la variable {{token}}. Esperado: 200 con el token."
+          },
+          "response": []
+        },
+        {
+          "name": "Login credenciales incorrectas (401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correo}}\",\n  \"password\": \"clave-mala-123\"\n}"
+            },
+            "url": {
+              "raw": "{{authUrl}}/api/auth/login",
+              "host": ["{{authUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Esperado: 401 con el MISMO mensaje que cuando el correo no existe."
+          },
+          "response": []
+        },
+        {
+          "name": "Login cuenta sin verificar (403)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"sinverificar@sena.edu.co\",\n  \"password\": \"Clave1234\"\n}"
+            },
+            "url": {
+              "raw": "{{authUrl}}/api/auth/login",
+              "host": ["{{authUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Esperado: 403 (la clave es correcta pero la cuenta no esta verificada)."
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar OAuth Google (redireccion)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{authUrl}}/api/auth/google",
+              "host": ["{{authUrl}}"],
+              "path": ["api", "auth", "google"]
+            },
+            "description": "Redirige a Google (Authorization Code). Abrir en el navegador."
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar OAuth Facebook (redireccion)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{authUrl}}/api/auth/facebook",
+              "host": ["{{authUrl}}"],
+              "path": ["api", "auth", "facebook"]
+            },
+            "description": "Redirige a Facebook (Authorization Code). Abrir en el navegador."
+          },
+          "response": []
+        },
+        {
+          "name": "Canjear codigo OAuth por JWT (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"CODIGO_DEVUELTO_EN_APP_REDIRECT_URL\"\n}"
+            },
+            "url": {
+              "raw": "{{authUrl}}/api/auth/oauth/token",
+              "host": ["{{authUrl}}"],
+              "path": ["api", "auth", "oauth", "token"]
+            },
+            "description": "Cambia el codigo de un solo uso (recibido en el callback) por el JWT. Esperado: 200. Si es invalido/usado/vencido: 401."
+          },
+          "response": []
+        },
+        {
+          "name": "Resultado OAuth (prueba en navegador)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{authUrl}}/api/auth/oauth/resultado?codigo=CODIGO",
+              "host": ["{{authUrl}}"],
+              "path": ["api", "auth", "oauth", "resultado"],
+              "query": [{ "key": "codigo", "value": "CODIGO" }]
+            },
+            "description": "Ruta propia que muestra el codigo recibido. Se usa como APP_REDIRECT_URL en la entrega."
+          },
+          "response": []
+        },
+        {
+          "name": "Perfil (200) - requiere token",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{authUrl}}/api/auth/perfil",
+              "host": ["{{authUrl}}"],
+              "path": ["api", "auth", "perfil"]
+            },
+            "description": "Devuelve los datos de la cuenta (sin informacion sensible). Esperado: 200. Sin token: 401."
+          },
+          "response": []
+        },
+        {
+          "name": "Perfil sin token (401)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": {
+              "raw": "{{authUrl}}/api/auth/perfil",
+              "host": ["{{authUrl}}"],
+              "path": ["api", "auth", "perfil"]
+            },
+            "description": "Esperado: 401 (falta el token)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Gestion de personal",
+      "item": [
+        {
+          "name": "Listar personas (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gestionUrl}}/api/usuarios",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "usuarios"]
+            },
+            "description": "Lista las personas activas con sus telefonos y perfiles. Esperado: 200. Sin token: 401."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar personas sin token (401)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": {
+              "raw": "{{gestionUrl}}/api/usuarios",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "usuarios"]
+            },
+            "description": "Esperado: 401."
+          },
+          "response": []
+        },
+        {
+          "name": "Detalle de persona (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gestionUrl}}/api/usuarios/1",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "usuarios", "1"]
+            },
+            "description": "Detalle de la persona 1 con telefonos y perfiles. Esperado: 200. Si no existe: 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear persona (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sofia\",\n  \"apellido\": \"Ramirez\",\n  \"correo\": \"sofia.ramirez@example.com\",\n  \"fecha_nacimiento\": \"1996-03-14\",\n  \"ciudad\": \"Pereira\"\n}"
+            },
+            "url": {
+              "raw": "{{gestionUrl}}/api/usuarios",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "usuarios"]
+            },
+            "description": "Crea una persona. La edad la calcula el servidor. Esperado: 201. Datos invalidos: 400."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear persona con fecha futura (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Futuro\",\n  \"apellido\": \"Viajero\",\n  \"fecha_nacimiento\": \"2099-01-01\",\n  \"ciudad\": \"Cali\"\n}"
+            },
+            "url": {
+              "raw": "{{gestionUrl}}/api/usuarios",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "usuarios"]
+            },
+            "description": "Esperado: 400 (la fecha de nacimiento no puede ser futura)."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar persona (200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sofia\",\n  \"apellido\": \"Ramirez\",\n  \"correo\": \"sofia.ramirez@example.com\",\n  \"fecha_nacimiento\": \"1996-03-14\",\n  \"ciudad\": \"Manizales\"\n}"
+            },
+            "url": {
+              "raw": "{{gestionUrl}}/api/usuarios/1",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "usuarios", "1"]
+            },
+            "description": "Actualiza una persona. Esperado: 200. Si no existe: 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar persona (borrado logico)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{gestionUrl}}/api/usuarios/1",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "usuarios", "1"]
+            },
+            "description": "Borrado logico (estado = 0). Deja de aparecer en los listados. Esperado: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar telefonos (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gestionUrl}}/api/telefonos",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "telefonos"]
+            },
+            "description": "Lista todos los telefonos. Esperado: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Telefonos por persona (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gestionUrl}}/api/telefonos/usuario/1",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "telefonos", "usuario", "1"]
+            },
+            "description": "Telefonos de una persona. Esperado: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear telefono (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": 1,\n  \"numero\": \"3001112233\",\n  \"tipo\": \"Celular\"\n}"
+            },
+            "url": {
+              "raw": "{{gestionUrl}}/api/telefonos",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "telefonos"]
+            },
+            "description": "Crea un telefono. Tipo permitido: Celular | Fijo | Trabajo | Otro. Esperado: 201. Tipo invalido o numero mal formado: 400."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear telefono tipo invalido (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": 1,\n  \"numero\": \"123\",\n  \"tipo\": \"Fax\"\n}"
+            },
+            "url": {
+              "raw": "{{gestionUrl}}/api/telefonos",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "telefonos"]
+            },
+            "description": "Esperado: 400 (tipo no permitido y numero fuera de rango)."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar telefono (200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": 1,\n  \"numero\": \"3009998877\",\n  \"tipo\": \"Trabajo\"\n}"
+            },
+            "url": {
+              "raw": "{{gestionUrl}}/api/telefonos/1",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "telefonos", "1"]
+            },
+            "description": "Actualiza un telefono. Esperado: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar telefono",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{gestionUrl}}/api/telefonos/1",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "telefonos", "1"]
+            },
+            "description": "Elimina un telefono. Esperado: 200. Si no existe: 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar redes sociales (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gestionUrl}}/api/redes-sociales",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "redes-sociales"]
+            },
+            "description": "Lista las redes sociales. Esperado: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear red social (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"TikTok\",\n  \"url_base\": \"https://tiktok.com\"\n}"
+            },
+            "url": {
+              "raw": "{{gestionUrl}}/api/redes-sociales",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "redes-sociales"]
+            },
+            "description": "Crea una red social. url_base debe empezar por http:// o https://. Esperado: 201. Si no cumple: 400."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar red social (200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"TikTok\",\n  \"url_base\": \"https://www.tiktok.com\"\n}"
+            },
+            "url": {
+              "raw": "{{gestionUrl}}/api/redes-sociales/1",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "redes-sociales", "1"]
+            },
+            "description": "Actualiza una red social. Esperado: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar red social con perfiles (409)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{gestionUrl}}/api/redes-sociales/1",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "redes-sociales", "1"]
+            },
+            "description": "Esperado: 409 si la red social tiene perfiles asociados (usa otra red sin perfiles para el caso 200)."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar perfiles sociales (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gestionUrl}}/api/perfiles-sociales",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "perfiles-sociales"]
+            },
+            "description": "Lista los perfiles sociales. Esperado: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Perfiles por persona (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gestionUrl}}/api/perfiles-sociales/usuario/1",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "perfiles-sociales", "usuario", "1"]
+            },
+            "description": "Perfiles de una persona. Esperado: 200."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear perfil social (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"red_social_id\": 3,\n  \"usuario_id\": 1,\n  \"url_perfil\": \"https://x.com/ana.gomez\"\n}"
+            },
+            "url": {
+              "raw": "{{gestionUrl}}/api/perfiles-sociales",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "perfiles-sociales"]
+            },
+            "description": "Crea un perfil social. url_perfil debe empezar por http:// o https://. Esperado: 201. Duplicado (misma red + persona): 409."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear perfil duplicado (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"red_social_id\": 1,\n  \"usuario_id\": 1,\n  \"url_perfil\": \"https://facebook.com/otra.cuenta\"\n}"
+            },
+            "url": {
+              "raw": "{{gestionUrl}}/api/perfiles-sociales",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "perfiles-sociales"]
+            },
+            "description": "Esperado: 409 (la persona 1 ya tiene un perfil en la red social 1)."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar perfil social (200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url_perfil\": \"https://x.com/ana.gomez_actualizado\"\n}"
+            },
+            "url": {
+              "raw": "{{gestionUrl}}/api/perfiles-sociales/3/1",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "perfiles-sociales", "3", "1"]
+            },
+            "description": "Actualiza la url del perfil (clave compuesta redSocialId/usuarioId). Esperado: 200. Si no existe: 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar perfil social",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{gestionUrl}}/api/perfiles-sociales/3/1",
+              "host": ["{{gestionUrl}}"],
+              "path": ["api", "perfiles-sociales", "3", "1"]
+            },
+            "description": "Elimina un perfil social. Esperado: 200. Si no existe: 404."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Reportes",
+      "item": [
+        {
+          "name": "Descargar reporte PDF (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{reportesUrl}}/api/reportes/personas",
+              "host": ["{{reportesUrl}}"],
+              "path": ["api", "reportes", "personas"]
+            },
+            "description": "Descarga el PDF del personal (Content-Type: application/pdf, Content-Disposition: attachment). Esperado: 200. Sin token: 401. Si gestion no responde: 502/503."
+          },
+          "response": []
+        },
+        {
+          "name": "Reporte sin token (401)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": {
+              "raw": "{{reportesUrl}}/api/reportes/personas",
+              "host": ["{{reportesUrl}}"],
+              "path": ["api", "reportes", "personas"]
+            },
+            "description": "Esperado: 401."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
