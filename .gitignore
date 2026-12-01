@@ -1,0 +1,12 @@
+# Dependencias instaladas
+node_modules
+
+# Variables de entorno reales (nunca subir)
+.env
+
+# Archivos de registro
+*.log
+
+# Archivos del sistema / editor
+.DS_Store
+Thumbs.db

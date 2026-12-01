@@ -1,0 +1,30 @@
+{
+  "name": "srv-autenticacion",
+  "version": "1.0.0",
+  "description": "Microservicio de autenticacion (registro por correo + OAuth Google/Facebook) para el trabajo final de SENA",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "keywords": [
+    "autenticacion",
+    "express",
+    "jwt",
+    "oauth",
+    "postgres"
+  ],
+  "author": "Jonathan SENA",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@emailjs/nodejs": "^4.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "postgres": "^3.4.5"
+  }
+}
