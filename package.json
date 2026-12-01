@@ -1,0 +1,28 @@
+{
+  "name": "srv-reportes",
+  "version": "1.0.0",
+  "description": "Microservicio de reportes (SENA). Consulta el microservicio de gestion de personal por HTTPS y genera reportes en PDF aplicando patrones de diseno.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "keywords": [
+    "microservicio",
+    "reportes",
+    "pdf",
+    "express",
+    "sena"
+  ],
+  "author": "Jonathan SENA",
+  "license": "ISC",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "pdfkit": "^0.15.0"
+  }
+}

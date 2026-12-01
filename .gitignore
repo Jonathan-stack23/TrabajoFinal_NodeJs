@@ -1,0 +1,12 @@
+# Dependencias instaladas por npm (no se versionan)
+node_modules
+
+# Variables de entorno reales (NUNCA subir secretos al repositorio)
+.env
+
+# Archivos de log
+*.log
+
+# Basura del sistema operativo
+.DS_Store
+Thumbs.db
