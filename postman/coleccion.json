@@ -11,9 +11,9 @@
     ]
   },
   "variable": [
-    { "key": "authUrl", "value": "http://localhost:3001" },
-    { "key": "gestionUrl", "value": "http://localhost:3000" },
-    { "key": "reportesUrl", "value": "http://localhost:3002" },
+    { "key": "authUrl", "value": "https://srv-autenticacion-y6tk.onrender.com" },
+    { "key": "gestionUrl", "value": "https://trabajofinal-nodejs.onrender.com" },
+    { "key": "reportesUrl", "value": "https://srv-reportes-8ipe.onrender.com" },
     { "key": "token", "value": "" },
     { "key": "correo", "value": "prueba@sena.edu.co" },
     { "key": "password", "value": "Prueba123" },

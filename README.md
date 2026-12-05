@@ -55,11 +55,11 @@ vive en su **propia rama** y se **despliega por separado**. Los tres comparten e
 
 | Microservicio | Rama | Puerto local | Esquema | Responsabilidad | Dirección pública |
 |---|---|---|---|---|---|
-| Autenticación | `srv-autenticacion` | 3001 | `authentication` | Registro, verificación de correo, inicio de sesión (correo, Google, Facebook) y emisión del JWT | `https://REEMPLAZAR-autenticacion.onrender.com` |
-| Gestión de personal | `srv-gestion` | 3000 | `personal_management` | Personas, teléfonos, redes sociales y perfiles sociales | `https://REEMPLAZAR-gestion.onrender.com` |
-| Reportes | `srv-reportes` | 3002 | sin base propia | Genera el PDF con los datos que entrega gestión de personal | `https://REEMPLAZAR-reportes.onrender.com` |
+| Autenticación | `srv-autenticacion` | 3001 | `authentication` | Registro, verificación de correo, inicio de sesión (correo, Google, Facebook) y emisión del JWT | `https://srv-autenticacion-y6tk.onrender.com` |
+| Gestión de personal | `srv-gestion` | 3000 | `personal_management` | Personas, teléfonos, redes sociales y perfiles sociales | `https://trabajofinal-nodejs.onrender.com` |
+| Reportes | `srv-reportes` | 3002 | sin base propia | Genera el PDF con los datos que entrega gestión de personal | `https://srv-reportes-8ipe.onrender.com` |
 
-> **Reemplace** las direcciones anteriores por las que obtenga al desplegar. La colección
+> Las direcciones anteriores ya corresponden a los servicios desplegados en Render. La colección
 > de Postman usa variables (`authUrl`, `gestionUrl`, `reportesUrl`) para apuntar a esas direcciones.
 
 **Ramas del repositorio**
@@ -201,7 +201,7 @@ plataforma de despliegue. Nunca se suben al repositorio. Ver `.env.example` de c
 1. Crear credenciales en **Google Cloud Console → APIs y servicios → Credenciales → Id. de cliente OAuth**.
 2. Tipo **Aplicación web**. En **URIs de redireccionamiento autorizados** registrar la
    dirección HTTPS del servicio desplegado:
-   `https://REEMPLAZAR-autenticacion.onrender.com/api/auth/google/callback`
+   `https://srv-autenticacion-y6tk.onrender.com/api/auth/google/callback`
    (y la de localhost/túnel si se prueba en local).
 3. Agregar el correo propio como **usuario de prueba**.
 4. Copiar `Client ID` y `Client Secret` a `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
@@ -211,7 +211,7 @@ plataforma de despliegue. Nunca se suben al repositorio. Ver `.env.example` de c
 
 1. Crear una app en **Meta for Developers**.
 2. En **Facebook Login → Configuración**, registrar la **URI de redireccionamiento válida**:
-   `https://REEMPLAZAR-autenticacion.onrender.com/api/auth/facebook/callback`
+   `https://srv-autenticacion-y6tk.onrender.com/api/auth/facebook/callback`
 3. En **modo desarrollo** solo pueden ingresar las cuentas con un rol en la app.
 4. Copiar `App ID` y `App Secret` a `FACEBOOK_APP_ID` y `FACEBOOK_APP_SECRET`.
    Ámbitos solicitados: `email public_profile`.
